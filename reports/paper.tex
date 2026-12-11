@@ -106,7 +106,7 @@ Table~\ref{tab:trust} and Fig.~\ref{fig:trust} summarize self-reported trust. Me
 51+ &15&2.93&3&1.49&2.20--3.67\\\bottomrule\end{tabular}\par\endgroup\smallskip
 
 \par\begingroup\centering
-\includegraphics[width=.88\columnwidth]{figures/trust_ci.pdf}
+\includegraphics[width=.88\columnwidth]{figures/fig1_trust_by_age.pdf}
 \captionof{figure}{Mean self-reported trust and bootstrap 95\% intervals.}\label{fig:trust}\par\endgroup\smallskip
 
 Table~\ref{tab:attitude} reports the six harmonized items. Agreement that physician review increases trust averaged 4.04/5 across the sample, with cohort means of 4.13, 4.27 and 3.73. This is a response to a hypothetical statement; it must not be subtracted from the trust rating to estimate a treatment effect. The corresponding age-group test ($H=1.345$, $p=0.510$) provides no evidence of a cohort difference in that item.
@@ -145,7 +145,7 @@ Load&p95&p99&p95&p99&95\% CI\\\midrule
 
 The speedup intervals use 2,000 matched-run bootstrap resamples with seed 42, pairing the recorded run identifiers at each load. The observed p99 at 90 records is 0.067 ms for baseline and 0.390 ms for proposed; the cause is not established. The original Task 4 anomaly belongs to a different measurement series and is not combined with these data.
 \par\begingroup\centering
-\includegraphics[width=.88\columnwidth]{figures/benchmark.pdf}
+\includegraphics[width=.88\columnwidth]{figures/fig1_latency_vs_load.pdf}
 \captionof{figure}{Median aggregation latency with bootstrap 95\% intervals.}\label{fig:bench}\par\endgroup\smallskip
 
 A supplementary comparison used three fresh Python processes on the same machine, with 80 measured runs per method/load/session and randomized method order. A third comparator validated once, sorted by cohort and used itertools.groupby. All 2,880 outputs matched. Across loads and sessions, baseline/proposed median ratios ranged from 0.959 to 0.993; at 360 records the range was 0.959--0.978. The sorted-groupby comparator had median times of 0.06943--0.06996 ms at 360 records. This comparator includes sorting cost and is not an optimized hash-based group-by. File loading and model inference are not measured. The benchmark uses age and trust values from the balanced survey sample. For (18--30, 1), both methods return count 1 and mean 1, with other counts zero and means undefined. Empty input returns all zero counts; invalid labels and missing or out-of-range scores are rejected. Raw logs retain all timings.

@@ -63,10 +63,24 @@ def summarize(logs):
         ci=np.quantile(np.median(a[idx],axis=1)/np.median(b[idx],axis=1),[.025,.975]);speed.append(dict(load=n,speedup=float(np.median(a)/np.median(b)),lo=float(ci[0]),hi=float(ci[1])))
     return result,speed
 def plot(result,path):
-    fig,ax=plt.subplots(figsize=(3.45,2.0),layout='constrained')
-    for name,marker in [('baseline','o'),('proposed','s')]:
-        a=[r for r in result if r['method']==name];med=np.array([r['median'] for r in a]);ax.errorbar([r['load'] for r in a],med,yerr=[med-np.array([r['ci_low'] for r in a]),np.array([r['ci_high'] for r in a])-med],marker=marker,label=name,capsize=2)
-    ax.set(xlabel='Records per run',ylabel='Median time (ms)',xticks=LOADS);ax.legend(fontsize=7,frameon=False);ax.tick_params(labelsize=8);fig.savefig(path);plt.close(fig)
+    fig,ax=plt.subplots(figsize=(8,4.5))
+    for name,marker,color,style in [('baseline','s','#0072B2','--'),('proposed','o','#D55E00','-')]:
+        a=[r for r in result if r['method']==name];med=np.array([r['median'] for r in a]);ax.errorbar([r['load'] for r in a],med,yerr=[med-np.array([r['ci_low'] for r in a]),np.array([r['ci_high'] for r in a])-med],marker=marker,color=color,linestyle=style,label=name.title(),capsize=4)
+    ax.set(title='Processing latency vs workload (95% CI for median)',xlabel='Records processed per run',ylabel='In-memory processing latency (ms)',xticks=LOADS);ax.legend(title='Implementation');ax.grid(alpha=.2)
+    fig.text(.5,.025,'Same 45 real survey responses repeated for load; not additional participants.',ha='center',fontsize=9)
+    fig.tight_layout(rect=(0,.07,1,1));fig.savefig(path);plt.close(fig)
+def plot_distribution(logs,metrics,path):
+    fig,ax=plt.subplots(figsize=(8,4.5))
+    names=['baseline','proposed'];n=max(LOADS)
+    values=[[r['ms'] for r in logs if r['load']==n and r['method']==name and r['phase']=='evaluation'] for name in names]
+    bp=ax.boxplot(values,patch_artist=True,widths=.45)
+    for i,(box,name,color) in enumerate(zip(bp['boxes'],names,['#0072B2','#D55E00']),1):
+        box.set_facecolor(color);box.set_alpha(.35)
+        r=next(r for r in metrics if r['load']==n and r['method']==name);m=r['median']
+        ax.errorbar(i,m,yerr=[[m-r['ci_low']],[r['ci_high']-m]],fmt='D',color=color,capsize=5,label=name.title()+' median 95% CI')
+    ax.set(title=f'Latency distribution at {n} records',xticks=[1,2],xticklabels=['Baseline','Proposed'],xlabel='Processing method (same real-response workload)',ylabel='In-memory processing latency (ms)');ax.legend();ax.grid(axis='y',alpha=.2)
+    fig.text(.5,.025,'Boxes: IQR; whiskers: 1.5×IQR; diamonds: medians with 95% bootstrap CI.',ha='center',fontsize=9)
+    fig.tight_layout(rect=(0,.07,1,1));fig.savefig(path);plt.close(fig)
 def summarize_sessions(logs):
     measured=[r for r in logs if not r['warmup']]; summary=[]
     for n in LOADS:
@@ -84,7 +98,8 @@ def main():
     with (ROOT/'data/processed/metrics_summary.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(metrics[0]));w.writeheader();w.writerows(metrics)
     write_json(ROOT/'results/speedup_ci.json',speed)
-    plot(metrics,ROOT/'reports/figures/benchmark.pdf')
+    plot(metrics,ROOT/'reports/figures/fig1_latency_vs_load.pdf')
+    plot_distribution(logs,metrics,ROOT/'reports/figures/fig2_distribution_boxplot.pdf')
     logs=read_log(ROOT/'data/raw/replication.jsonl');assert len(logs)==len(LOADS)*len(METHODS)*CONFIG['additional_sessions']*(WARM+RUNS)
     calculated=summarize_sessions(logs); archived=json.loads((ROOT/'results/replication_summary.json').read_text())
     assert all(calculated[k]==archived[k] for k in calculated), 'Supplementary summary does not match raw timings'
@@ -110,7 +125,7 @@ def fresh():
         sessions.extend(json.loads(subprocess.check_output([sys.executable,str(Path(__file__).resolve()),'--worker',str(k)])))
     for name,data in [('test_run',primary),('replication',sessions)]:
         (p/f'{name}.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in data))
-    metrics,speed=summarize(primary);write_json(p/'metrics.json',metrics);write_json(p/'speedup_ci.json',speed);write_json(p/'replication_summary.json',summarize_sessions(sessions));plot(metrics,p/'benchmark.pdf')
+    metrics,speed=summarize(primary);write_json(p/'metrics.json',metrics);write_json(p/'speedup_ci.json',speed);write_json(p/'replication_summary.json',summarize_sessions(sessions));plot(metrics,p/'fig1_latency_vs_load.pdf');plot_distribution(primary,metrics,p/'fig2_distribution_boxplot.pdf')
     write_json(p/'environment.json',{'python':sys.version,'platform':platform.platform(),'cpu':platform.processor(),'numpy':np.__version__,'timer':'perf_counter_ns'})
     print('New timings written to fresh_results/; paper timing logs unchanged.')
 if __name__=='__main__':

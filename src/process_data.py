@@ -56,17 +56,6 @@ def main():
     out={"seed":42,"balanced_n":len(balanced),"eligible_n":len(full),"balanced_tests":bt,"all_eligible_tests":at}
 
     print(json.dumps(out,indent=2))
-    x=np.arange(3)
-    fig,ax=plt.subplots(figsize=(7.2,3.7),layout="constrained")
-    ax.bar(x-.19,[r["trust_mean"] for r in b[:3]],.38,label="Trust in AI advice")
-    ax.bar(x+.19,[r["review_increase_mean"] for r in b[:3]],.38,label="Agreement: physician review increases trust")
-    ax.set(xticks=x,xticklabels=GROUPS,ylim=(0,5.6),ylabel="Mean response (1–5)",xlabel="Age group (n = 15 each)")
-    ax.legend(loc="upper center",bbox_to_anchor=(.5,1.17),frameon=False,fontsize=8)
-    for c in ax.containers: ax.bar_label(c,fmt="%.2f",padding=2,fontsize=9)
-    ax.spines[["top","right"]].set_visible(False)
-    fig.savefig(ROOT/"reports/figures/trust_by_age.pdf")
-    plt.close(fig)
-
     # Exploratory age-adjusted rank correlations (residualize midranks by age group).
     from scipy.stats import rankdata, mannwhitneyu
     rng_np=np.random.default_rng(CONFIG["seed"])
@@ -87,9 +76,27 @@ def main():
         arr=np.array([r['trust'] for r in balanced if r['age']==g]);ci=np.quantile(rng_np.choice(arr,(CONFIG["bootstrap"],len(arr)),replace=True).mean(1),[.025,.975]);row['trust_ci']=ci.tolist()
     extra={'age_adjusted_rank_correlations':expl,'prior_use':{'yes_n':len(u1),'no_n':len(u0),'yes_mean':float(np.mean(u1)),'no_mean':float(np.mean(u0)),'U':float(u),'p':float(p)},'trust_bootstrap_ci':{r['age']:r['trust_ci'] for r in b[:3]}}
 
-    # Reproduce the article's mean-and-interval vector figure.
-    m=np.array([r['trust_mean'] for r in b[:3]]); a=np.array([r['trust_ci'] for r in b[:3]])
-    fig,ax=plt.subplots(figsize=(3.4,1.8),layout='constrained');ax.errorbar(range(3),m,yerr=[m-a[:,0],a[:,1]-m],fmt='o',capsize=4);ax.set(xticks=range(3),xticklabels=['18–30','31–50','51+'],ylim=(1,5),ylabel='Trust (1–5)',xlabel='Age group');ax.tick_params(labelsize=8);fig.savefig(ROOT/'reports/figures/trust_ci.pdf');plt.close(fig)
+    # Mean and distribution of the same 45 real survey responses.
+    colors=['#0072B2','#E69F00','#009E73']
+    labels=['18–30','31–50','51+']
+    m=np.array([r['trust_mean'] for r in b[:3]])
+    a=np.array([r['trust_ci'] for r in b[:3]])
+    fig,ax=plt.subplots(figsize=(8,4.5))
+    ax.bar(labels,m,color=colors,width=.58,yerr=[m-a[:,0],a[:,1]-m],capsize=6)
+    ax.set(title='Trust in AI medical recommendations by age group',ylabel='Mean trust score (1–5)',xlabel='Respondent age group (years)',ylim=(0,5.3))
+    fig.text(.5,.025,'Real survey responses; n=15 per group; error bars: 95% bootstrap CI',ha='center',fontsize=9)
+    fig.tight_layout(rect=(0,.07,1,1));fig.savefig(ROOT/'reports/figures/fig1_trust_by_age.pdf');plt.close(fig)
+    values=[np.array([r['trust'] for r in balanced if r['age']==g]) for g in GROUPS]
+    fig,ax=plt.subplots(figsize=(8,4.5))
+    bp=ax.boxplot(values,patch_artist=True,showmeans=True,widths=.45)
+    for box,color in zip(bp['boxes'],colors): box.set_facecolor(color);box.set_alpha(.65)
+    rng_med=np.random.default_rng(CONFIG['seed'])
+    for i,v in enumerate(values,1):
+        med=np.median(v);lo,hi=np.quantile(np.median(rng_med.choice(v,(CONFIG['bootstrap'],len(v)),replace=True),axis=1),[.025,.975])
+        ax.errorbar(i,med,yerr=[[med-lo],[hi-med]],fmt='D',color='black',capsize=4)
+    ax.set(xticks=[1,2,3],xticklabels=labels,title='Distribution of trust scores across age groups',xlabel='Respondent age group (years)',ylabel='Trust score (1–5)',ylim=(.6,5.5))
+    fig.text(.5,.025,'Real survey responses; boxes: IQR; whiskers: 1.5×IQR; diamonds: median with 95% CI',ha='center',fontsize=8)
+    fig.tight_layout(rect=(0,.07,1,1));fig.savefig(ROOT/'reports/figures/fig2_trust_distribution.pdf');plt.close(fig)
 
     # Adjusted prior-use association, integrated into the same survey workflow.
     import pandas as pd
