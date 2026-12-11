@@ -1,4 +1,4 @@
-"""Benchmark equivalent aggregators; regenerate published metrics from retained timing logs."""
+"""Measure equivalent aggregators on the 45 real survey responses."""
 import argparse, csv, itertools, json, platform, random, subprocess, sys, time
 from pathlib import Path
 import numpy as np
@@ -30,8 +30,10 @@ def sorted_groupby(rows):
     return out
 METHODS={'baseline':baseline,'proposed':proposed,'sorted_groupby':sorted_groupby}
 def fixture():
-    rng=random.Random(SEED)
-    return [(g,rng.randint(1,5)) for g in G for _ in range(CONFIG['sample_per_age'])]
+    with (ROOT/'data/processed/balanced_45.csv').open(newline='',encoding='utf-8') as f:
+        rows=[(r['age'],int(r['trust'])) for r in csv.DictReader(f)]
+    assert len(rows)==45 and all(sum(r[0]==g for r in rows)==15 for g in G)
+    return rows
 def check_correctness():
     for fn in METHODS.values():
         for rows in [[],[('18-30',1)],[('51+',5),('18-30',2)]]:

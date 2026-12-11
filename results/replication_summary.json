@@ -1,108 +1,102 @@
 {
-  "environment": {
-    "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
-    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
-    "cpu": "AMD EPYC 9V74 80-Core Processor",
-    "numpy": "2.3.5"
-  },
   "measured": 2880,
   "mismatches": 0,
   "sessions": [
     {
       "load": 45,
       "session": 0,
-      "baseline": 0.007171,
-      "proposed": 0.007296,
-      "sorted_groupby": 0.0088285,
-      "ratio": 0.9828673245614035
+      "baseline": 0.0077870000000000005,
+      "proposed": 0.008067,
+      "sorted_groupby": 0.0098,
+      "ratio": 0.9652906904673362
     },
     {
       "load": 45,
       "session": 1,
-      "baseline": 0.007286,
-      "proposed": 0.007416,
-      "sorted_groupby": 0.008874,
-      "ratio": 0.982470334412082
+      "baseline": 0.007922,
+      "proposed": 0.008047,
+      "sorted_groupby": 0.0097295,
+      "ratio": 0.9844662607182801
     },
     {
       "load": 45,
       "session": 2,
-      "baseline": 0.0074515,
-      "proposed": 0.007321,
-      "sorted_groupby": 0.008914,
-      "ratio": 1.017825433683923
+      "baseline": 0.007962,
+      "proposed": 0.008137,
+      "sorted_groupby": 0.0098595,
+      "ratio": 0.978493302199828
     },
     {
       "load": 90,
       "session": 0,
-      "baseline": 0.013941,
-      "proposed": 0.013926000000000001,
-      "sorted_groupby": 0.016771,
-      "ratio": 1.0010771219302024
+      "baseline": 0.014732499999999999,
+      "proposed": 0.015253,
+      "sorted_groupby": 0.0181975,
+      "ratio": 0.965875565462532
     },
     {
       "load": 90,
       "session": 1,
-      "baseline": 0.0141315,
-      "proposed": 0.014026,
-      "sorted_groupby": 0.0170205,
-      "ratio": 1.0075217453301013
+      "baseline": 0.0146875,
+      "proposed": 0.015118,
+      "sorted_groupby": 0.018157,
+      "ratio": 0.971524011112581
     },
     {
       "load": 90,
       "session": 2,
-      "baseline": 0.0142365,
-      "proposed": 0.013916,
-      "sorted_groupby": 0.016841000000000002,
-      "ratio": 1.0230310434032768
+      "baseline": 0.015263,
+      "proposed": 0.0153685,
+      "sorted_groupby": 0.018638,
+      "ratio": 0.9931353092364251
     },
     {
       "load": 180,
       "session": 0,
-      "baseline": 0.027136,
-      "proposed": 0.0268105,
-      "sorted_groupby": 0.032563999999999996,
-      "ratio": 1.012140765744764
+      "baseline": 0.028283,
+      "proposed": 0.0293145,
+      "sorted_groupby": 0.035047999999999996,
+      "ratio": 0.9648126353852189
     },
     {
       "load": 180,
       "session": 1,
-      "baseline": 0.027436500000000003,
-      "proposed": 0.027261,
-      "sorted_groupby": 0.032689499999999996,
-      "ratio": 1.0064377682403434
+      "baseline": 0.0286635,
+      "proposed": 0.0292395,
+      "sorted_groupby": 0.035243,
+      "ratio": 0.9803006207356487
     },
     {
       "load": 180,
       "session": 2,
-      "baseline": 0.027672,
-      "proposed": 0.027141,
-      "sorted_groupby": 0.032489000000000004,
-      "ratio": 1.019564496518183
+      "baseline": 0.028598,
+      "proposed": 0.029645,
+      "sorted_groupby": 0.0356485,
+      "ratio": 0.9646820711755776
     },
     {
       "load": 360,
       "session": 0,
-      "baseline": 0.0547725,
-      "proposed": 0.053701,
-      "sorted_groupby": 0.0638415,
-      "ratio": 1.0199530734995625
+      "baseline": 0.057286500000000004,
+      "proposed": 0.058573,
+      "sorted_groupby": 0.069886,
+      "ratio": 0.9780359551329111
     },
     {
       "load": 360,
       "session": 1,
-      "baseline": 0.0546425,
-      "proposed": 0.053896,
-      "sorted_groupby": 0.064222,
-      "ratio": 1.0138507495918063
+      "baseline": 0.055954000000000004,
+      "proposed": 0.057827,
+      "sorted_groupby": 0.069955,
+      "ratio": 0.9676102858526294
     },
     {
       "load": 360,
       "session": 2,
-      "baseline": 0.054963,
-      "proposed": 0.053636,
-      "sorted_groupby": 0.064227,
-      "ratio": 1.0247408457006488
+      "baseline": 0.056009500000000004,
+      "proposed": 0.058403,
+      "sorted_groupby": 0.069435,
+      "ratio": 0.9590175162234817
     }
   ]
 }

@@ -6,7 +6,7 @@
 \author{\IEEEauthorblockN{Sharipkhan Merey and Olzhabek Marzhan}\IEEEauthorblockA{Narxoz University, Almaty, Kazakhstan}}
 \maketitle
 \begin{abstract}
-We examine self-reported trust in artificial intelligence (AI)-generated medical recommendations and separately benchmark equivalent cohort-aggregation algorithms. From 65 submissions, a seeded stratified sample of 45 participants (15 per age group) supports balanced comparisons after duplicate and incomplete responses were removed. Mean trust scores for ages 18--30, 31--50 and 51+ were 3.73, 3.33 and 2.93 on a five-point scale. A Kruskal--Wallis test did not establish an age-group difference ($H=2.644$, $p=0.267$); analysis of the full eligible sample reached the same conclusion. Mean agreement that physician review increases trust was 4.04/5. In a separate synthetic software benchmark, single-pass aggregation preserved output equivalence and reduced median processing time modestly relative to a three-scan baseline across four workloads. These findings are exploratory; they neither establish causation nor validate the clinical quality of AI advice.
+We examine self-reported trust in artificial intelligence (AI)-generated medical recommendations and separately benchmark equivalent cohort-aggregation algorithms. From 65 submissions, a seeded stratified sample of 45 participants (15 per age group) supports balanced comparisons after duplicate and incomplete responses were removed. Mean trust scores for ages 18--30, 31--50 and 51+ were 3.73, 3.33 and 2.93 on a five-point scale. A Kruskal--Wallis test did not establish an age-group difference ($H=2.644$, $p=0.267$); analysis of the full eligible sample reached the same conclusion. Mean agreement that physician review increases trust was 4.04/5. In a software benchmark using the same 45 respondents, single-pass aggregation preserved output equivalence but did not consistently reduce median latency. These findings are exploratory; they neither establish causation nor validate the clinical quality of AI advice.
 \end{abstract}
 \begin{IEEEkeywords}medical AI, trust, age groups, survey, reproducibility, benchmarking\end{IEEEkeywords}
 \section{Introduction}
@@ -51,7 +51,7 @@ For RQ2, pooled midranks of each predictor and trust are centered within each ag
 \end{equation}
 Here $k=1,\ldots,4$, $U$ is prior use, and $A,E$ encode age and education (reference: 18--30, higher education). Education categories are harmonized across languages. We report Wald intervals for $e^{\beta_u}$ and repeat the model on the full cohort. All secondary analyses are exploratory.
 \subsection{System Architecture and Benchmark}
-Fig.~\ref{fig:pipeline} shows two distinct branches. Survey data preparation feeds the statistical analysis; an independent synthetic fixture feeds the software performance benchmark. The synthetic benchmark does not augment the number of survey participants or assess the clinical performance of an AI model.
+Fig.~\ref{fig:pipeline} shows two distinct branches. Survey data preparation feeds the statistical analysis; the age and trust fields of the selected 45 respondents feed the software performance benchmark. This benchmark does not augment the number of survey participants or assess the clinical performance of an AI model.
 \par\begingroup\centering
 
 \begin{tikzpicture}[font=\scriptsize, box/.style={draw,rounded corners=2pt,align=center,minimum height=6mm,fill=black!3},>=Latex,node distance=3mm]
@@ -59,11 +59,12 @@ Fig.~\ref{fig:pipeline} shows two distinct branches. Survey data preparation fee
 \node[box,below=of a,text width=31mm] (b) {Deduplicate; exclude incomplete};
 \node[box,below=of b,text width=31mm] (c) {Select 45 respondents};
 \node[box,below=of c,text width=31mm] (d) {Rank tests and summaries};
-\node[box,right=4mm of a,text width=31mm] (e) {45 synthetic test records};
+\node[box,right=4mm of a,text width=31mm] (e) {45 real age/trust records};
 \node[box,below=of e,text width=31mm] (f) {Repeat to 4 workloads};
 \node[box,below=of f,text width=31mm] (g) {Three scans vs. one pass};
 \node[box,below=of g,text width=31mm] (h) {Timing and equality logs};
 \foreach \x/\y in {a/b,b/c,c/d,e/f,f/g,g/h}\draw[->] (\x)--(\y);
+\draw[->,dashed] (c.east) -- ++(2mm,0) |- (e.west);
 \end{tikzpicture}
 \captionof{figure}{Separate survey and computational evaluation pipelines.}\label{fig:pipeline}
 \par\endgroup\smallskip
@@ -73,12 +74,12 @@ The baseline represents a conventional validate-then-filter workflow: validate e
 F_{\mathrm{base}}(D_L)=F_{\mathrm{one}}(D_L).
 \label{eq:equal}
 \end{equation}
-Both reject invalid age labels, missing ratings and ratings outside 1--5. Empty groups return zero counts and undefined means. Checks include empty input, absent groups, boundary scores, invalid records and all four benchmark workloads. The timing protocol is specified in Table~\ref{tab:config}. Each workload repeats the same synthetic fixture; this increases computational load rather than the number of independent observations.
+Both reject invalid age labels, missing ratings and ratings outside 1--5. Empty groups return zero counts and undefined means. Checks include empty input, absent groups, boundary scores, invalid records and all four benchmark workloads. The timing protocol is specified in Table~\ref{tab:config}. Each larger workload repeats the same 45 real records; this increases computational load rather than the number of independent observations.
 \par\begingroup\centering
 \captionof{table}{Benchmark configuration}\label{tab:config}
 \begin{tabular}{@{}lp{4.1cm}@{}}\toprule
 Parameter & Setting \\ \midrule
-Fixture & 45 seeded synthetic records \\
+Fixture & 45 real age/trust records \\
 Loads & 45, 90, 180, 360 records \\
 Runs & 10 warm-up + 80 evaluation per pair \\
 Total & 80 warm-up + 640 evaluation \\
@@ -121,33 +122,33 @@ Review increases trust&4.13&4.27&3.73\\\bottomrule\end{tabular}\par\endgroup\sma
 
 Exploratory age-adjusted rank correlations with trust were 0.51 for AI knowledge, 0.56 for digital literacy, 0.68 for clarity and 0.41 for importance of physician review. These associations are descriptive, may reflect shared response tendencies and are not evidence of independent effects. Prior AI users ($n=27$) reported a mean trust of 3.56 versus 3.00 among non-users ($n=18$); the two-sided Mann--Whitney test yielded $U=306$, $p=0.136$. After adjustment for age and education, the proportional-odds model converged: prior-use odds ratio 1.68 (95\% CI 0.51--5.51, $p=0.389$). The full-cohort model yielded 1.70 (0.55--5.23, $p=0.357$). RQ3 therefore remains inconclusive.
 \subsection{Computational Performance}
-Table~\ref{tab:bench} summarizes recorded medians and their intervals; Table~\ref{tab:tail} presents tail latency and speedup uncertainty; Fig.~\ref{fig:bench} presents medians with bootstrap intervals. Both methods completed all 640 evaluation runs with matching outputs. The single-pass implementation reduced median latency slightly across the four tested loads. At 360 records, the median was 0.05461 ms versus 0.05402 ms, a ratio of about 1.01. The sub-microsecond difference is not practically substantial. The p95 of the proposed method was higher at 90 and 360 records; tail latency must therefore be considered separately from median latency.
+Table~\ref{tab:bench} summarizes recorded medians and their intervals; Table~\ref{tab:tail} presents tail latency and speedup uncertainty; Fig.~\ref{fig:bench} presents medians with bootstrap intervals. Both methods completed all 640 evaluation runs with matching outputs. The single-pass implementation was not consistently faster. At 360 records, baseline and proposed medians were 0.05577 and 0.05766 ms, respectively (ratio 0.967). Tail latency must be considered separately from median latency.
 \par\begingroup\centering
 \captionof{table}{Median latency and 95\% CI (ms)}\label{tab:bench}
 \scriptsize\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}rllll@{}}\toprule
  &\multicolumn{2}{c}{Baseline}&\multicolumn{2}{c}{Proposed}\\
 Load&Median&95\% CI&Median&95\% CI\\\midrule
-45&0.00771&0.00768--0.00775&0.00749&0.00744--0.00753\\
-90&0.01433&0.01424--0.01444&0.01417&0.01407--0.01427\\
-180&0.02809&0.02799--0.02836&0.02753&0.02741--0.02768\\
-360&0.05461&0.05444--0.05504&0.05402&0.05381--0.05421\\\bottomrule\end{tabular}\par\endgroup\smallskip
+45&0.00799&0.00795--0.00803&0.00798&0.00792--0.00801\\
+90&0.01482&0.01457--0.01504&0.01482&0.01472--0.01492\\
+180&0.02849&0.02832--0.02862&0.02868&0.02862--0.02879\\
+360&0.05577&0.05536--0.05626&0.05766&0.05742--0.05787\\\bottomrule\end{tabular}\par\endgroup\smallskip
 
 \par\begingroup\centering
 \captionof{table}{Tail latency (ms) and 95\% speedup CI}\label{tab:tail}
 \scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}rrrrrl@{}}\toprule
 &\multicolumn{2}{c}{Baseline}&\multicolumn{2}{c}{Proposed}&Speedup\\
 Load&p95&p99&p95&p99&95\% CI\\\midrule
-45&0.008&0.008&0.008&0.011&1.022--1.040\\
-90&0.017&0.425&0.025&0.630&1.001--1.020\\
-180&0.087&0.265&0.059&0.579&1.015--1.029\\
-360&0.097&0.179&0.106&0.145&1.008--1.019\\\bottomrule\end{tabular}\par\endgroup\smallskip
+45&0.008&0.011&0.009&0.051&0.995--1.009\\
+90&0.020&0.067&0.039&0.390&0.984--1.014\\
+180&0.055&0.069&0.030&0.038&0.987--0.998\\
+360&0.082&0.110&0.111&0.141&0.960--0.976\\\bottomrule\end{tabular}\par\endgroup\smallskip
 
-The speedup intervals use 2,000 matched-run bootstrap resamples with seed 42, pairing the recorded run identifiers at each load. The observed p99 at 90 records is 0.425 ms for baseline and 0.630 ms for proposed; the cause is not established. The original Task 4 anomaly belongs to a different measurement series and is not combined with these data.
+The speedup intervals use 2,000 matched-run bootstrap resamples with seed 42, pairing the recorded run identifiers at each load. The observed p99 at 90 records is 0.067 ms for baseline and 0.390 ms for proposed; the cause is not established. The original Task 4 anomaly belongs to a different measurement series and is not combined with these data.
 \par\begingroup\centering
 \includegraphics[width=.88\columnwidth]{figures/benchmark.pdf}
 \captionof{figure}{Median aggregation latency with bootstrap 95\% intervals.}\label{fig:bench}\par\endgroup\smallskip
 
-A supplementary comparison used three fresh Python processes on the same machine, with 80 measured runs per method/load/session and randomized method order. A third comparator validated once, sorted by cohort and used itertools.groupby. All 2,880 outputs matched. Across loads and sessions, baseline/proposed median ratios ranged from 0.982 to 1.025; at 360 records the range was 1.014--1.025. The sorted-groupby comparator had median times of 0.06384--0.06423 ms at 360 records. This comparator includes sorting cost and is not an optimized hash-based library group-by. The proposed method was slightly slower at 45 records in two sessions. Validation and dictionary-update overhead may explain the modest advantage, but no profiling was performed. File loading and model inference are not measured. The fixture uses Python Random(42) to generate 15 integer ratings per cohort. For (18--30, 1), both methods return count 1 and mean 1, with other counts zero and means undefined. Empty input returns all zero counts; invalid labels and missing or out-of-range scores are rejected. Raw logs retain all timings.
+A supplementary comparison used three fresh Python processes on the same machine, with 80 measured runs per method/load/session and randomized method order. A third comparator validated once, sorted by cohort and used itertools.groupby. All 2,880 outputs matched. Across loads and sessions, baseline/proposed median ratios ranged from 0.959 to 0.993; at 360 records the range was 0.959--0.978. The sorted-groupby comparator had median times of 0.06943--0.06996 ms at 360 records. This comparator includes sorting cost and is not an optimized hash-based group-by. File loading and model inference are not measured. The benchmark uses age and trust values from the balanced survey sample. For (18--30, 1), both methods return count 1 and mean 1, with other counts zero and means undefined. Empty input returns all zero counts; invalid labels and missing or out-of-range scores are rejected. Raw logs retain all timings.
 \section{Discussion and Limitations}
 The descriptive age pattern is consistent with prior work \cite{busch,fritsch}, but does not establish an age effect. Exploratory correlations cannot establish directionality. Physician-review agreement supports the relevance of human oversight \cite{lennartz,karger}, not a causal benefit. Future experiments could compare standardized advice with and without review using a validated instrument \cite{kopka}.
 
@@ -155,11 +156,11 @@ The descriptive age pattern is consistent with prior work \cite{busch,fritsch}, 
 
 \textit{Measurement validity:} The trust item is not a validated TAIGHA scale. Self-reported attitudes do not establish clinical accuracy or actual behavior. Future studies should pilot translations, harmonize response formats, specify an advice scenario and assess measurement invariance.
 
-\textit{Privacy and reproducibility:} Emails are excluded after deduplication. The authors confirm research-use consent; formal ethics approval and permission for public release of individual responses have not been independently established. The public artifact can contain executable scripts, synthetic fixtures, aggregate results and timing logs; reproduction of the survey requires authorized access to the cleaned input.
+\textit{Privacy and reproducibility:} Emails are excluded after deduplication. The authors confirm research-use consent; formal ethics approval and permission for public release of individual responses have not been independently established. The public artifact can contain executable scripts, aggregate results and timing logs; reproduction of the survey requires authorized access to the cleaned input.
 
 \textit{Computational validity:} Bootstrap intervals characterize within-session timing variation, not variation across independent machines or sessions. All slow observations are retained. Three additional process sessions assess repeatability on the same host; independent hardware and optimized hash-based group-by comparisons remain future work. Both algorithms are linear; the benchmark does not establish a new complexity class or clinical AI performance.
 \section{Conclusion}
-Among 45 real respondents, mean trust was 3.73, 3.33 and 2.93. Neither the age comparison nor the adjusted prior-use association was significant. Full-cohort analyses agreed. Physician-review attitudes motivate further study, not causal conclusions. Single-pass aggregation showed a small median advantage with equivalent outputs. Future work should improve recruitment, multilingual measurement, ethics documentation and independent-hardware replication.
+Among 45 real respondents, mean trust was 3.73, 3.33 and 2.93. Neither the age comparison nor the adjusted prior-use association was significant. Full-cohort analyses agreed. Physician-review attitudes motivate further study, not causal conclusions. Single-pass aggregation preserved equivalent outputs without a consistent speed advantage. Future work should improve recruitment, multilingual measurement, ethics documentation and independent-hardware replication.
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
