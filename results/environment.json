@@ -1,0 +1,8 @@
+{
+  "python": "3.13.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "processor": "",
+  "numpy": "2.3.5",
+  "timing": "perf_counter_ns; single session; shuffled paired method order",
+  "cpu": "AMD EPYC 9V74 80-Core Processor"
+}

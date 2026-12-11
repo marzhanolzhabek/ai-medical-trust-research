@@ -1,0 +1,108 @@
+{
+  "environment": {
+    "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "numpy": "2.3.5"
+  },
+  "measured": 2880,
+  "mismatches": 0,
+  "sessions": [
+    {
+      "load": 45,
+      "session": 0,
+      "baseline": 0.007171,
+      "proposed": 0.007296,
+      "sorted_groupby": 0.0088285,
+      "ratio": 0.9828673245614035
+    },
+    {
+      "load": 45,
+      "session": 1,
+      "baseline": 0.007286,
+      "proposed": 0.007416,
+      "sorted_groupby": 0.008874,
+      "ratio": 0.982470334412082
+    },
+    {
+      "load": 45,
+      "session": 2,
+      "baseline": 0.0074515,
+      "proposed": 0.007321,
+      "sorted_groupby": 0.008914,
+      "ratio": 1.017825433683923
+    },
+    {
+      "load": 90,
+      "session": 0,
+      "baseline": 0.013941,
+      "proposed": 0.013926000000000001,
+      "sorted_groupby": 0.016771,
+      "ratio": 1.0010771219302024
+    },
+    {
+      "load": 90,
+      "session": 1,
+      "baseline": 0.0141315,
+      "proposed": 0.014026,
+      "sorted_groupby": 0.0170205,
+      "ratio": 1.0075217453301013
+    },
+    {
+      "load": 90,
+      "session": 2,
+      "baseline": 0.0142365,
+      "proposed": 0.013916,
+      "sorted_groupby": 0.016841000000000002,
+      "ratio": 1.0230310434032768
+    },
+    {
+      "load": 180,
+      "session": 0,
+      "baseline": 0.027136,
+      "proposed": 0.0268105,
+      "sorted_groupby": 0.032563999999999996,
+      "ratio": 1.012140765744764
+    },
+    {
+      "load": 180,
+      "session": 1,
+      "baseline": 0.027436500000000003,
+      "proposed": 0.027261,
+      "sorted_groupby": 0.032689499999999996,
+      "ratio": 1.0064377682403434
+    },
+    {
+      "load": 180,
+      "session": 2,
+      "baseline": 0.027672,
+      "proposed": 0.027141,
+      "sorted_groupby": 0.032489000000000004,
+      "ratio": 1.019564496518183
+    },
+    {
+      "load": 360,
+      "session": 0,
+      "baseline": 0.0547725,
+      "proposed": 0.053701,
+      "sorted_groupby": 0.0638415,
+      "ratio": 1.0199530734995625
+    },
+    {
+      "load": 360,
+      "session": 1,
+      "baseline": 0.0546425,
+      "proposed": 0.053896,
+      "sorted_groupby": 0.064222,
+      "ratio": 1.0138507495918063
+    },
+    {
+      "load": 360,
+      "session": 2,
+      "baseline": 0.054963,
+      "proposed": 0.053636,
+      "sorted_groupby": 0.064227,
+      "ratio": 1.0247408457006488
+    }
+  ]
+}

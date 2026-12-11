@@ -1,0 +1,165 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,booktabs,graphicx,cite,capt-of,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\title{Trust in AI-Generated Medical Recommendations Across Three Age Groups}
+\author{\IEEEauthorblockN{Sharipkhan Merey and Olzhabek Marzhan}\IEEEauthorblockA{Narxoz University, Almaty, Kazakhstan}}
+\maketitle
+\begin{abstract}
+We examine self-reported trust in artificial intelligence (AI)-generated medical recommendations and separately benchmark equivalent cohort-aggregation algorithms. From 65 submissions, a seeded stratified sample of 45 participants (15 per age group) supports balanced comparisons after duplicate and incomplete responses were removed. Mean trust scores for ages 18--30, 31--50 and 51+ were 3.73, 3.33 and 2.93 on a five-point scale. A Kruskal--Wallis test did not establish an age-group difference ($H=2.644$, $p=0.267$); analysis of the full eligible sample reached the same conclusion. Mean agreement that physician review increases trust was 4.04/5. In a separate synthetic software benchmark, single-pass aggregation preserved output equivalence and reduced median processing time modestly relative to a three-scan baseline across four workloads. These findings are exploratory; they neither establish causation nor validate the clinical quality of AI advice.
+\end{abstract}
+\begin{IEEEkeywords}medical AI, trust, age groups, survey, reproducibility, benchmarking\end{IEEEkeywords}
+\section{Introduction}
+Trust is a key consideration in the adoption of AI-assisted healthcare. Patient surveys associate attitudes toward healthcare AI with demographic and technological characteristics \cite{busch,fritsch,tran}. Human oversight and control remain important to patients \cite{lennartz,oral}. However, a person's willingness to trust advice should not be interpreted as evidence of diagnostic accuracy, safety, or effectiveness.
+
+Studies investigate the influence of advice source, perceived risk and personalization \cite{landrum,qin}. Advice-specific trust instruments such as TAIGHA distinguish constructs that a single rating cannot fully capture \cite{kopka}. Stakeholder studies further emphasize transparency, acceptance and clinical context \cite{shevtsova,karger,adus}. Evidence from nursing students also highlights the importance of considering population characteristics \cite{mersal}. These sources motivate an age-stratified analysis rather than a claim that age alone determines trust.
+
+\textit{Research gap:} The earlier version of this work demonstrated cohort analysis using constructed ratings. It could not evaluate associations in actual survey responses. This study addresses that project-level gap using collected responses across three adult age groups and a reproducible, separate software benchmark. It also distinguishes trust in AI advice from agreement with physician oversight; the latter is an attitude, not a measured clinical intervention.
+
+\textit{Research questions:} RQ1 asks whether the distributions of self-reported trust differ across age cohorts. RQ2 examines exploratory age-adjusted associations of knowledge, literacy, clarity and perceived importance of physician review with trust. The perceived-accuracy question is not pooled because its response formats differ across language versions. RQ3 examines whether respondents with prior AI use report greater trust than those without prior use; adjusting for age and education in an exploratory ordinal model.
+
+Our contributions are:
+\begin{itemize}
+\item An empirical, age-balanced survey analysis with transparent deduplication and a full-cohort sensitivity check.
+\item An ordinal-outcome analysis with descriptive uncertainty estimates and an explicit distinction between trust and physician-review attitudes.
+\item A reproducible comparison of equivalent three-scan and single-pass cohort aggregators, including raw timing logs and correctness checks.
+\item A documented account of sampling, measurement, privacy and computational limitations.
+\end{itemize}
+Section II defines the survey and software benchmark. Section III presents results, and Section IV discusses limitations and Section V concludes.
+\section{Methodology}
+\subsection{Study Design and Data Preparation}
+The cross-sectional Google Forms survey asked adults about language, age, education and prior AI use for health information. Six common five-point items covered AI knowledge, digital literacy, explanation clarity, importance of physician review, trust in AI medical recommendations and agreement that physician review increases trust. No treatment or advice was administered; ratings are not a validated multi-item instrument.
+
+Email addresses were collected for participation verification and used locally to identify duplicates. Addresses were normalized by trimming whitespace and case-folding. The last complete submission was retained where available; otherwise the last submission was retained and excluded if incomplete. Five duplicate rows and two incomplete unique responses were removed. After cleaning, 27 participants were aged 18--30, 16 aged 31--50 and 15 aged 51+. To match the balanced design, 15 were selected without replacement per cohort with Python's seeded pseudorandom sampler (seed 42), retaining all 15 older respondents. The full eligible sample was analyzed separately to assess sensitivity to this information loss. Emails and timestamps are not used as analytical predictors.
+\subsection{Analysis and Evaluation Metrics}
+Let $g\in\{18\!\!-\!\!30,31\!\!-\!\!50,51+\}$ denote the age stratum and $y_i\in\{1,2,3,4,5\}$ the trust rating. The descriptive mean and sample standard deviation in \eqref{eq:mean} are reported alongside medians and 95\% percentile bootstrap intervals (2,000 resamples per group, seed 42).
+\begin{equation}
+\bar y_g=\frac{1}{n_g}\sum_{i\in g}y_i,\quad
+s_g=\sqrt{\frac{\sum_{i\in g}(y_i-\bar y_g)^2}{n_g-1}}.
+\label{eq:mean}
+\end{equation}
+The five-point responses are ordinal. Accordingly, the primary comparison uses the tie-corrected Kruskal--Wallis statistic in \eqref{eq:kw}; $R_g$ is the sum of pooled midranks and $t_j$ is the number of observations tied at each distinct score. The null concerns equal distributions, not specifically equality of means. The nominal threshold is $\alpha=0.05$.
+\begin{equation}
+H=\frac{\frac{12}{N(N+1)}\sum_g R_g^2/n_g-3(N+1)}{1-\frac{\sum_j(t_j^3-t_j)}{N^3-N}}.
+\label{eq:kw}
+\end{equation}
+We use means as descriptive summaries, not as a claim of interval-scale measurement. Bootstrap intervals resample respondents within their cohort; they represent sampling variability conditional on the observed data, not the uncertainty from non-probability recruitment. The full-cohort Kruskal--Wallis test repeats the primary analysis without subsampling.
+
+For RQ2, pooled midranks of each predictor and trust are centered within each age group, and Pearson correlations of these residual ranks are computed. These are exploratory age-adjusted rank associations, not causal coefficients or a multivariable model. Perceived accuracy is excluded from pooled comparisons: the Kazakh question used a binary response whereas the Russian question used a five-point scale. For RQ3, prior use (yes/no) is compared by a two-sided Mann--Whitney $U$ test and a proportional-odds logistic model, defined in \eqref{eq:ordinal}:
+\begin{equation}\label{eq:ordinal}
+\operatorname{logit}P(Y>k)=\beta_u U+\boldsymbol{\beta}_a^T A+\boldsymbol{\beta}_e^T E-\theta_k.
+\end{equation}
+Here $k=1,\ldots,4$, $U$ is prior use, and $A,E$ encode age and education (reference: 18--30, higher education). Education categories are harmonized across languages. We report Wald intervals for $e^{\beta_u}$ and repeat the model on the full cohort. All secondary analyses are exploratory.
+\subsection{System Architecture and Benchmark}
+Fig.~\ref{fig:pipeline} shows two distinct branches. Survey data preparation feeds the statistical analysis; an independent synthetic fixture feeds the software performance benchmark. The synthetic benchmark does not augment the number of survey participants or assess the clinical performance of an AI model.
+\par\begingroup\centering
+
+\begin{tikzpicture}[font=\scriptsize, box/.style={draw,rounded corners=2pt,align=center,minimum height=6mm,fill=black!3},>=Latex,node distance=3mm]
+\node[box,text width=31mm] (a) {65 survey submissions};
+\node[box,below=of a,text width=31mm] (b) {Deduplicate; exclude incomplete};
+\node[box,below=of b,text width=31mm] (c) {Select 45 respondents};
+\node[box,below=of c,text width=31mm] (d) {Rank tests and summaries};
+\node[box,right=4mm of a,text width=31mm] (e) {45 synthetic test records};
+\node[box,below=of e,text width=31mm] (f) {Repeat to 4 workloads};
+\node[box,below=of f,text width=31mm] (g) {Three scans vs. one pass};
+\node[box,below=of g,text width=31mm] (h) {Timing and equality logs};
+\foreach \x/\y in {a/b,b/c,c/d,e/f,f/g,g/h}\draw[->] (\x)--(\y);
+\end{tikzpicture}
+\captionof{figure}{Separate survey and computational evaluation pipelines.}\label{fig:pipeline}
+\par\endgroup\smallskip
+
+The baseline represents a conventional validate-then-filter workflow: validate each record once, then scan once per cohort. The proposed method validates and updates a count and sum per cohort within a single pass. For fixed three cohorts both are $O(L)$ in input size $L$; the proposed version avoids temporary per-group rating lists and redundant scanning. Correctness requires the same counts and means for each input, as expressed in \eqref{eq:equal}.
+\begin{equation}
+F_{\mathrm{base}}(D_L)=F_{\mathrm{one}}(D_L).
+\label{eq:equal}
+\end{equation}
+Both reject invalid age labels, missing ratings and ratings outside 1--5. Empty groups return zero counts and undefined means. Checks include empty input, absent groups, boundary scores, invalid records and all four benchmark workloads. The timing protocol is specified in Table~\ref{tab:config}. Each workload repeats the same synthetic fixture; this increases computational load rather than the number of independent observations.
+\par\begingroup\centering
+\captionof{table}{Benchmark configuration}\label{tab:config}
+\begin{tabular}{@{}lp{4.1cm}@{}}\toprule
+Parameter & Setting \\ \midrule
+Fixture & 45 seeded synthetic records \\
+Loads & 45, 90, 180, 360 records \\
+Runs & 10 warm-up + 80 evaluation per pair \\
+Total & 80 warm-up + 640 evaluation \\
+Timing & In-memory, \texttt{perf\_counter\_ns} \\
+Order & Shuffled method order in each pair \\
+Uncertainty & 2,000 bootstrap resamples; seed 42 \\
+Environment & Python 3.13.5; Linux; AMD EPYC 9V74 \\
+\bottomrule\end{tabular}\par\endgroup\smallskip
+
+Both methods receive identical input; only validation and aggregation are timed, excluding equality checks, I/O, plotting and network access. The median successful-run latency $\widetilde t_{m,L}$ and speedup $S_L$ are defined in \eqref{eq:speed}. Error rate is the fraction of evaluated runs failing output equivalence; tail latency is summarized using p95 and p99, calculated by NumPy linear interpolation (index $(n-1)q$). With 80 observations, p99 is sensitive to the two largest measurements. All slow runs are retained. Error rate uses 80 measured executions per configuration.
+\begin{equation}
+\widetilde t_{m,L}=\operatorname{median}_{r} t_{m,L,r},\qquad
+S_L=\frac{\widetilde t_{\mathrm{base},L}}{\widetilde t_{\mathrm{one},L}}.
+\label{eq:speed}
+\end{equation}
+\section{Results}
+\subsection{Survey Findings}
+Table~\ref{tab:trust} and Fig.~\ref{fig:trust} summarize self-reported trust. Mean ratings decline descriptively from 3.73 in the youngest cohort to 2.93 in the oldest, with substantial within-group variation. The overall mean was 3.33 and the median was 3. Counts for trust ratings 1 through 5 were (1, 0, 4, 7, 3), (2, 0, 7, 3, 3), (3, 4, 2, 3, 3), respectively. The Kruskal--Wallis statistic was $H(2)=2.644$, $p=0.267$. We therefore do not reject the null at 0.05. This does not establish equivalence between cohorts: limited sample size and variability may obscure differences. Using the full eligible sample yielded $H(2)=3.045$, $p=0.218$, preserving the inferential conclusion without discarding the extra 13 responses.
+\par\begingroup\centering
+\captionof{table}{Trust ratings by age group (balanced sample)}\label{tab:trust}
+\begin{tabular}{@{}lrrrrl@{}}\toprule Age & $n$ & Mean & Med. & SD & 95\% CI\\\midrule
+18--30 &15&3.73&4&1.03&3.20--4.20\\
+31--50 &15&3.33&3&1.23&2.73--3.93\\
+51+ &15&2.93&3&1.49&2.20--3.67\\\bottomrule\end{tabular}\par\endgroup\smallskip
+
+\par\begingroup\centering
+\includegraphics[width=.88\columnwidth]{figures/trust_ci.pdf}
+\captionof{figure}{Mean self-reported trust and bootstrap 95\% intervals.}\label{fig:trust}\par\endgroup\smallskip
+
+Table~\ref{tab:attitude} reports the six harmonized items. Agreement that physician review increases trust averaged 4.04/5 across the sample, with cohort means of 4.13, 4.27 and 3.73. This is a response to a hypothetical statement; it must not be subtracted from the trust rating to estimate a treatment effect. The corresponding age-group test ($H=1.345$, $p=0.510$) provides no evidence of a cohort difference in that item.
+\par\begingroup\centering
+\captionof{table}{Mean responses to common five-point items}\label{tab:attitude}
+\begin{tabular}{@{}lrrr@{}}\toprule Item &18--30&31--50&51+\\\midrule
+AI knowledge&4.40&4.13&2.80\\
+Digital literacy&4.40&3.93&3.07\\
+Clarity&4.13&3.73&3.00\\
+Review importance&4.27&4.20&3.87\\
+Trust&3.73&3.33&2.93\\
+Review increases trust&4.13&4.27&3.73\\\bottomrule\end{tabular}\par\endgroup\smallskip
+
+Exploratory age-adjusted rank correlations with trust were 0.51 for AI knowledge, 0.56 for digital literacy, 0.68 for clarity and 0.41 for importance of physician review. These associations are descriptive, may reflect shared response tendencies and are not evidence of independent effects. Prior AI users ($n=27$) reported a mean trust of 3.56 versus 3.00 among non-users ($n=18$); the two-sided Mann--Whitney test yielded $U=306$, $p=0.136$. After adjustment for age and education, the proportional-odds model converged: prior-use odds ratio 1.68 (95\% CI 0.51--5.51, $p=0.389$). The full-cohort model yielded 1.70 (0.55--5.23, $p=0.357$). RQ3 therefore remains inconclusive.
+\subsection{Computational Performance}
+Table~\ref{tab:bench} summarizes recorded medians and their intervals; Table~\ref{tab:tail} presents tail latency and speedup uncertainty; Fig.~\ref{fig:bench} presents medians with bootstrap intervals. Both methods completed all 640 evaluation runs with matching outputs. The single-pass implementation reduced median latency slightly across the four tested loads. At 360 records, the median was 0.05461 ms versus 0.05402 ms, a ratio of about 1.01. The sub-microsecond difference is not practically substantial. The p95 of the proposed method was higher at 90 and 360 records; tail latency must therefore be considered separately from median latency.
+\par\begingroup\centering
+\captionof{table}{Median latency and 95\% CI (ms)}\label{tab:bench}
+\scriptsize\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}rllll@{}}\toprule
+ &\multicolumn{2}{c}{Baseline}&\multicolumn{2}{c}{Proposed}\\
+Load&Median&95\% CI&Median&95\% CI\\\midrule
+45&0.00771&0.00768--0.00775&0.00749&0.00744--0.00753\\
+90&0.01433&0.01424--0.01444&0.01417&0.01407--0.01427\\
+180&0.02809&0.02799--0.02836&0.02753&0.02741--0.02768\\
+360&0.05461&0.05444--0.05504&0.05402&0.05381--0.05421\\\bottomrule\end{tabular}\par\endgroup\smallskip
+
+\par\begingroup\centering
+\captionof{table}{Tail latency (ms) and 95\% speedup CI}\label{tab:tail}
+\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}rrrrrl@{}}\toprule
+&\multicolumn{2}{c}{Baseline}&\multicolumn{2}{c}{Proposed}&Speedup\\
+Load&p95&p99&p95&p99&95\% CI\\\midrule
+45&0.008&0.008&0.008&0.011&1.022--1.040\\
+90&0.017&0.425&0.025&0.630&1.001--1.020\\
+180&0.087&0.265&0.059&0.579&1.015--1.029\\
+360&0.097&0.179&0.106&0.145&1.008--1.019\\\bottomrule\end{tabular}\par\endgroup\smallskip
+
+The speedup intervals use 2,000 matched-run bootstrap resamples with seed 42, pairing the recorded run identifiers at each load. The observed p99 at 90 records is 0.425 ms for baseline and 0.630 ms for proposed; the cause is not established. The original Task 4 anomaly belongs to a different measurement series and is not combined with these data.
+\par\begingroup\centering
+\includegraphics[width=.88\columnwidth]{figures/benchmark.pdf}
+\captionof{figure}{Median aggregation latency with bootstrap 95\% intervals.}\label{fig:bench}\par\endgroup\smallskip
+
+A supplementary comparison used three fresh Python processes on the same machine, with 80 measured runs per method/load/session and randomized method order. A third comparator validated once, sorted by cohort and used itertools.groupby. All 2,880 outputs matched. Across loads and sessions, baseline/proposed median ratios ranged from 0.982 to 1.025; at 360 records the range was 1.014--1.025. The sorted-groupby comparator had median times of 0.06384--0.06423 ms at 360 records. This comparator includes sorting cost and is not an optimized hash-based library group-by. The proposed method was slightly slower at 45 records in two sessions. Validation and dictionary-update overhead may explain the modest advantage, but no profiling was performed. File loading and model inference are not measured. The fixture uses Python Random(42) to generate 15 integer ratings per cohort. For (18--30, 1), both methods return count 1 and mean 1, with other counts zero and means undefined. Empty input returns all zero counts; invalid labels and missing or out-of-range scores are rejected. Raw logs retain all timings.
+\section{Discussion and Limitations}
+The descriptive age pattern is consistent with prior work \cite{busch,fritsch}, but does not establish an age effect. Exploratory correlations cannot establish directionality. Physician-review agreement supports the relevance of human oversight \cite{lennartz,karger}, not a causal benefit. Future experiments could compare standardized advice with and without review using a validated instrument \cite{kopka}.
+
+\textit{Selection and statistical validity:} Online convenience recruitment may underrepresent adults with limited digital access. Balancing discards 13 eligible responses; the full-sample sensitivity analysis addresses this decision, not selection bias. Small samples, sparse education categories, unmeasured confounding and the unverified proportional-odds assumption limit adjusted estimates. Non-significant differences do not establish equality.
+
+\textit{Measurement validity:} The trust item is not a validated TAIGHA scale. Self-reported attitudes do not establish clinical accuracy or actual behavior. Future studies should pilot translations, harmonize response formats, specify an advice scenario and assess measurement invariance.
+
+\textit{Privacy and reproducibility:} Emails are excluded after deduplication. The authors confirm research-use consent; formal ethics approval and permission for public release of individual responses have not been independently established. The public artifact can contain executable scripts, synthetic fixtures, aggregate results and timing logs; reproduction of the survey requires authorized access to the cleaned input.
+
+\textit{Computational validity:} Bootstrap intervals characterize within-session timing variation, not variation across independent machines or sessions. All slow observations are retained. Three additional process sessions assess repeatability on the same host; independent hardware and optimized hash-based group-by comparisons remain future work. Both algorithms are linear; the benchmark does not establish a new complexity class or clinical AI performance.
+\section{Conclusion}
+Among 45 real respondents, mean trust was 3.73, 3.33 and 2.93. Neither the age comparison nor the adjusted prior-use association was significant. Full-cohort analyses agreed. Physician-review attitudes motivate further study, not causal conclusions. Single-pass aggregation showed a small median advantage with equivalent outputs. Future work should improve recruitment, multilingual measurement, ethics documentation and independent-hardware replication.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

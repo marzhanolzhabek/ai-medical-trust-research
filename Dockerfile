@@ -1,5 +1,6 @@
-FROM python:3.12.8-slim-bookworm
+FROM python:3.13.5-slim
 WORKDIR /app
-COPY . /app
-RUN python -m compileall -q src
-CMD ["python", "src/benchmark.py", "--config", "configs/config.json"]
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["python", "run_all.py"]
