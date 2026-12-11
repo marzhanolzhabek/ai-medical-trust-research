@@ -17,7 +17,7 @@ def main():
     os.chdir(ROOT)
     process_data.main()
     benchmark.main()
-    for name in ('trust_by_age.pdf', 'trust_ci.pdf', 'benchmark.pdf'):
+    for name in ('fig1_trust_by_age.pdf', 'fig2_trust_distribution.pdf', 'fig1_latency_vs_load.pdf', 'fig2_distribution_boxplot.pdf'):
         path = ROOT / 'reports' / 'figures' / name
         if not path.is_file():
             raise FileNotFoundError(path)

@@ -63,3 +63,7 @@ This runs a fresh primary benchmark and three separate process sessions. New tim
 ## Scope and limitations
 
 Convenience sample, self-reported trust, unvalidated trust item, bilingual response-format differences, sparse education categories and unverified proportional-odds assumption limit inference. Trust is not clinical accuracy. The benchmark uses age and trust from the 45 real respondents and tests aggregation only. Larger workloads repeat these records, not new respondents. The three supplementary sessions share one host. All 12 original reference sources are retained; reference 5 author metadata and reference 11 publication details remain incomplete.
+
+### Figures
+
+The `reports/figures/` folder contains two survey plots (`fig1_trust_by_age.pdf`, `fig2_trust_distribution.pdf`) and two benchmark plots (`fig1_latency_vs_load.pdf`, `fig2_distribution_boxplot.pdf`). File numbering is separate within each pair; paper captions retain their own sequential numbering. All four are generated and opened by `python run_all.py`.
