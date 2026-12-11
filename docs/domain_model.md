@@ -1,21 +1,13 @@
-# C4 Component Diagram — Synthetic Patient-Age Survey Processing
+# Final research architecture
 
 ```mermaid
-flowchart LR
-  A[(Synthetic patient CSV: 45 rows)] --> V[Survey validation and age-group assignment]
-  V --> S[Survey descriptive analysis]
-  S --> M1((Metric M1: trust 1–5, mean, median, CI))
-  M1 --> R[Research notebook and report]
-  A --> W[Repetition for controlled load testing: 45/90/180/360]
-  W --> B[Baseline: 3 scans]
-  W --> P[Proposed: 1 scan]
-  B --> C[Timed execution collector]
-  P --> C
-  C --> J[(JSONL: warmup and measured runs)]
-  J --> F[Warm-up filter and statistical aggregation]
-  F --> M2((Metric M2: median/p95/p99 latency ms, 95% CI, error rate))
-  M2 --> R
-  R --> G[Four PDF and PNG scientific plots]
+flowchart TD
+ A[Google Forms export] --> B[Deduplicate and clean]
+ B --> C[Balanced sample: 45]
+ C --> D[RQ1 rank test and bootstrap]
+ C --> E[RQ2 rank associations]
+ C --> F[RQ3 ordinal logistic regression]
+ G[Seeded synthetic fixture] --> H[Baseline / Proposed / sorted groupby]
+ H --> I[Timing logs and output checks]
 ```
-
-**System boundary:** offline Python data processing on a synthetic demonstration file. M1 is the *research opinion score*, while M2 is *software processing speed and reliability*. Only M2 uses simulated workload scaling, with repeated input rows; no additional human participant data and no AI model inference are included. The diagram is a C4-inspired component-level depiction with explicit collection nodes.
+Survey and benchmark are separate; timing records are not additional respondents.

@@ -1,17 +1,14 @@
 {
-  "dataset": "data/sample/sample_synthetic.csv",
-  "cohorts": [
-    "18-30",
-    "31-50",
-    "51+"
-  ],
-  "trust_score_min": 1,
-  "trust_score_max": 5,
-  "synthetic": true,
   "seed": 42,
-  "input_path": "data/sample/sample_synthetic.csv",
-  "output_path": "results/benchmark_results.json",
-  "min_completion_rate": 0.9,
-  "max_invalid_rate": 0.1,
-  "synthetic_data": true
+  "sample_per_age": 15,
+  "workloads": [
+    45,
+    90,
+    180,
+    360
+  ],
+  "warmup": 10,
+  "measured": 80,
+  "bootstrap": 2000,
+  "additional_sessions": 3
 }

@@ -1,74 +1,66 @@
-# Trust in AI-Generated Medical Recommendations Among Patients
+# Trust in AI-Generated Medical Recommendations Across Three Age Groups
 
-**Authors:** Sharipkhan Merey and Olzhabek Marzhan  
-**Research Study — Research Results, Data Analysis, and Scientific Visualization**  
-**GitHub:** https://github.com/marzhanolzhabek/ai-medical-trust-research
+**Sharipkhan Merey and Olzhabek Marzhan · Narxoz University**
 
-## Research question and provenance
-We investigate self-reported trust ratings (1–5) in AI-generated medical recommendations in **three adult patient age categories: 18–30, 31–50, and 51+**. The research demonstration dataset contains **45 synthetic records: 15 per cohort**. No actual patients participated. Thus, sample trust contrasts are illustrative and are **not empirical findings** or hypothesis tests. The original Research Study materials may reflect an earlier research design; verify topic continuity with the lecturer before submission.
+A real-response survey analysis and an independent, reproducible software aggregation benchmark.
 
-## Survey research results (synthetic demonstration only)
+## Reproduce the paper
 
-| Age group | n | Mean (1–5) | Median | SD | 95% bootstrap CI for mean |
-|---|---:|---:|---:|---:|---|
-| 18-30 | 15 | 3.87 | 4.0 | 0.83 | 3.47–4.27 |
-| 31-50 | 15 | 3.20 | 3.0 | 1.01 | 2.73–3.67 |
-| 51+ | 15 | 3.07 | 3.0 | 0.80 | 2.67–3.47 |
-
-The trust scale is a self-reported opinion, not a medical outcome or clinical-accuracy measure.
-
-![Trust by age, bootstrap 95% CI](reports/figures/fig1_trust_by_age.png)
-![Trust distributions, median 95% CI](reports/figures/fig2_trust_distribution.png)
-
-## Results & Discussion — baseline vs proposed software processing
-
-**Two real implementations were measured during this archive's preparation:** baseline = three full scans over the same records (one for each cohort); proposed = one-pass validation and aggregation. Both compute **the same group counts and mean trust ratings**, verified across four input sizes in automated tests. This is **software processing latency**, not AI-generated medical recommendation latency. Timing covers in-memory validation and aggregation, excluding file I/O and survey bootstrap calculations.
-
-The workloads of **45, 90, 180, and 360 records** were constructed by repeating the same 45 synthetic records with distinct technical IDs. They are **not extra patients, independent samples, or additional collected data**. Warm-ups are explicitly logged and omitted: **10 warm-ups and 80 measured executions per method and load** (720 total JSONL entries; 640 benchmark entries). Measurements were collected in the assistant's execution environment, **not on the students' MacBook**, and machine-specific timings should be rerun locally for own-system performance claims.
-
-| Records/load | Baseline median (p25–p75) ms | Proposed median (p25–p75) ms | Baseline p95 / p99 ms | Proposed p95 / p99 ms | Error rate |
-|---:|---|---|---|---|---|
-| 45 | 0.0744 (0.0738–0.0753) | 0.0409 (0.0407–0.0413) | 0.1371 / 0.2075 | 0.0542 / 0.0737 | 0% / 0% |
-| 90 | 0.1273 (0.1263–0.1315) | 0.0695 (0.0689–0.0702) | 0.1889 / 0.2612 | 0.0990 / 2.3808 | 0% / 0% |
-| 180 | 0.2390 (0.2270–0.3298) | 0.1259 (0.1248–0.1333) | 0.4921 / 1.0940 | 0.2065 / 0.3574 | 0% / 0% |
-| 360 | 0.4471 (0.4353–0.4716) | 0.2428 (0.2397–0.2618) | 0.5955 / 0.7881 | 0.3186 / 0.4013 | 0% / 0% |
-
-On this controlled repeated-input benchmark, the proposed one-pass implementation has lower median processing time at all four loads. Bootstrap 95% confidence intervals around measured **median latency** quantify run-to-run uncertainty, not uncertainty about real patients. The small runtimes are sensitive to machine activity; avoid treating the benchmark as a universal performance claim.
-
-![Processing latency vs workload with bootstrap CI](reports/figures/fig1_latency_vs_load.png)
-![Latency distribution with bootstrap CI](reports/figures/fig2_distribution_boxplot.png)
-
-## Benchmark methodology
-
-1. Ingest `data/raw/test_run.jsonl`; validate schema; exclude `phase=warmup`.
-2. Compute measured median latency, p25/p75, p95/p99, error rate per method/load. Bootstrap **95% CI for the median** with a fixed seed of 42 and 2,000 resamples. Failed evaluation runs contribute to the error-rate denominator and are excluded from successful-runtime percentiles.
-3. Render figures with clearly labeled axes and units, CI bars, colorblind-safe series plus markers/line styles; export 350 DPI PNG and vector PDF.
-4. Keep the original synthetic trust analysis as an additional, clearly separated outcome demonstration.
-
-## Reproducibility
-
-From the repository root (Python 3.10+):
+Python 3.13.5 was used for the reported experiments. From the repository root:
 
 ```bash
 python -m pip install -r requirements.txt
-python src/process_data.py
-python src/visualize.py
-python src/compare_methods.py            # overwrites test_run.jsonl with new local measurements
-python src/benchmark_statistics.py
-python src/benchmark_visualize.py
+python run_all.py
 python -m unittest discover -s src -p 'test_*.py'
-jupyter notebook notebooks/01_data_analysis.ipynb
 ```
 
-The `notebooks/01_data_analysis.ipynb` stores outputs from a clean Run All. **Do not rerun the collector during the notebook execution**: it reads the existing recorded JSONL for reproducible reporting.
+`run_all.py` reproduces survey statistics, bootstrap intervals, rank tests, age-adjusted associations, ordinal logistic regression, benchmark medians, p95/p99, paired speedup intervals and vector figures. It verifies the supplementary session medians from the recorded timings. No model weights are needed because the benchmark measures aggregation rather than medical-model inference.
 
-## Domain model, deliverables and research ethics
+By default, the generated PDF figures open automatically in the system PDF viewer. For headless or batch execution, use `python run_all.py --no-show`.
 
-- [C4 domain model highlighting two distinct measurement points](docs/domain_model.md)
-- [Methodology Passport](docs/methodology_passport.md)
-- [Executed Jupyter notebook](notebooks/01_data_analysis.ipynb)
-- [PDF research report](reports/Patient_Age_Trust_Report.pdf)
-- [Processed benchmark table](data/processed/metrics_summary.csv)
-- [Previous single-load measurement log (provenance)](data/raw/test_run_previous_single_load.jsonl)
+## Final results
 
-No identifiable personal records are included. If expanding to real participants, obtain consent, appropriate review, and secure data handling. This repository does **not** evaluate medical accuracy, safety, or real-world patient trust.
+| Age group | Respondents | Mean trust | 95% CI |
+|---|---:|---:|---|
+| 18–30 | 15 | 3.73 | 3.20–4.20 |
+| 31–50 | 15 | 3.33 | 2.73–3.93 |
+| 51+ | 15 | 2.93 | 2.20–3.67 |
+
+65 submissions were collected; 45 respondents were selected after deduplication and cleaning (seed 42). The Kruskal–Wallis test was inconclusive (p = 0.267). Prior AI use adjusted for age and education yielded OR = 1.68 (95% CI 0.51–5.51, p = 0.389). Physician-review agreement averaged 4.04/5. The primary benchmark contains 640 measured executions; three supplementary same-host process sessions contain 2,880 additional measured executions. All outputs matched. Primary median speedup was modest (1.01–1.03×).
+
+## Repository structure
+
+- `src/prepare_data.py` — original Google Forms XLSX/CSV preparation.
+- `src/process_data.py` — all survey analyses, including adjusted prior-use association.
+- `src/benchmark.py` — baseline, proposed and sorted-groupby implementations; correctness checks, timing and reporting.
+- `src/test_*.py` — automated tests.
+- `data/processed/` — analysis-ready survey records, selected sample and generated tables.
+- `data/raw/` — original experimental timing logs.
+- `data/sample/` — synthetic benchmark fixture, separate from respondents.
+- `results/` — complete survey analysis, speedup intervals, session statistics and environment.
+- `reports/` — final four-page paper, LaTeX, BibTeX and vector figures.
+- `configs/` — experiment configuration.
+- `docs/`, `notebooks/` — methodology and optional notebook.
+
+## Original survey source
+
+With authorized access, regenerate the analysis-ready dataset from the unchanged bilingual Google Forms workbook:
+
+```bash
+python -m src.prepare_data /path/to/survey.xlsx
+python run_all.py
+```
+
+The preparation uses normalized Google account email to deduplicate responses and keeps complete records preferentially. The original workbook is not modified. Analysis CSV files omit email and timestamps; share individual responses only with appropriate permission. The differently formatted perceived-accuracy items are not pooled. All six harmonized ratings are integers from 1 to 5.
+
+## New performance measurements
+
+```bash
+python -m src.benchmark --fresh
+```
+
+This runs a fresh primary benchmark and three separate process sessions. New timings are stored in `fresh_results/`, leaving the paper's original logs unchanged. Timings vary with hardware and scheduling.
+
+## Scope and limitations
+
+Convenience sample, self-reported trust, unvalidated trust item, bilingual response-format differences, sparse education categories and unverified proportional-odds assumption limit inference. Trust is not clinical accuracy. The synthetic benchmark tests aggregation only. The three supplementary sessions share one host. All 12 original reference sources are retained; reference 5 author metadata and reference 11 publication details remain incomplete.
