@@ -7,7 +7,8 @@ flowchart TD
  C --> D[RQ1 rank test and bootstrap]
  C --> E[RQ2 rank associations]
  C --> F[RQ3 ordinal logistic regression]
- G[Seeded synthetic fixture] --> H[Baseline / Proposed / sorted groupby]
+ C --> G[Real age and trust fields]
+ G --> H[Baseline / Proposed / sorted groupby]
  H --> I[Timing logs and output checks]
 ```
-Survey and benchmark are separate; timing records are not additional respondents.
+Survey and benchmark use the same selected responses; timing records are not additional respondents.

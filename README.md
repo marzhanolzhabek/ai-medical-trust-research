@@ -2,7 +2,7 @@
 
 **Sharipkhan Merey and Olzhabek Marzhan · Narxoz University**
 
-A real-response survey analysis and an independent, reproducible software aggregation benchmark.
+A real-response survey analysis and a reproducible software aggregation benchmark using the selected 45 survey responses.
 
 ## Reproduce the paper
 
@@ -14,7 +14,7 @@ python run_all.py
 python -m unittest discover -s src -p 'test_*.py'
 ```
 
-`run_all.py` reproduces survey statistics, bootstrap intervals, rank tests, age-adjusted associations, ordinal logistic regression, benchmark medians, p95/p99, paired speedup intervals and vector figures. It verifies the supplementary session medians from the recorded timings. No model weights are needed because the benchmark measures aggregation rather than medical-model inference.
+`run_all.py` reproduces survey statistics, bootstrap intervals, rank tests, age-adjusted associations, ordinal logistic regression, benchmark medians, p95/p99, paired speedup intervals and vector figures. It reproduces the paper from the recorded real-response primary and supplementary timings, then verifies their summaries. To measure new timings on your own computer, use the fresh benchmark command below. No model weights are needed because the benchmark measures aggregation rather than medical-model inference.
 
 By default, the generated PDF figures open automatically in the system PDF viewer. For headless or batch execution, use `python run_all.py --no-show`.
 
@@ -26,7 +26,7 @@ By default, the generated PDF figures open automatically in the system PDF viewe
 | 31–50 | 15 | 3.33 | 2.73–3.93 |
 | 51+ | 15 | 2.93 | 2.20–3.67 |
 
-65 submissions were collected; 45 respondents were selected after deduplication and cleaning (seed 42). The Kruskal–Wallis test was inconclusive (p = 0.267). Prior AI use adjusted for age and education yielded OR = 1.68 (95% CI 0.51–5.51, p = 0.389). Physician-review agreement averaged 4.04/5. The primary benchmark contains 640 measured executions; three supplementary same-host process sessions contain 2,880 additional measured executions. All outputs matched. Primary median speedup was modest (1.01–1.03×).
+65 submissions were collected; 45 respondents were selected after deduplication and cleaning (seed 42). The Kruskal–Wallis test was inconclusive (p = 0.267). Prior AI use adjusted for age and education yielded OR = 1.68 (95% CI 0.51–5.51, p = 0.389). Physician-review agreement averaged 4.04/5. The primary benchmark contains 640 measured executions; three supplementary same-host process sessions contain 2,880 additional measured executions. All outputs matched. Recorded primary baseline/proposed median ratios range from 0.967–1.002; single-pass is not consistently faster.
 
 ## Repository structure
 
@@ -35,8 +35,7 @@ By default, the generated PDF figures open automatically in the system PDF viewe
 - `src/benchmark.py` — baseline, proposed and sorted-groupby implementations; correctness checks, timing and reporting.
 - `src/test_*.py` — automated tests.
 - `data/processed/` — analysis-ready survey records, selected sample and generated tables.
-- `data/raw/` — original experimental timing logs.
-- `data/sample/` — synthetic benchmark fixture, separate from respondents.
+- `data/raw/` — experimental timing logs from the 45 real responses.
 - `results/` — complete survey analysis, speedup intervals, session statistics and environment.
 - `reports/` — final four-page paper, LaTeX, BibTeX and vector figures.
 - `configs/` — experiment configuration.
@@ -59,8 +58,8 @@ The preparation uses normalized Google account email to deduplicate responses an
 python -m src.benchmark --fresh
 ```
 
-This runs a fresh primary benchmark and three separate process sessions. New timings are stored in `fresh_results/`, leaving the paper's original logs unchanged. Timings vary with hardware and scheduling.
+This runs a fresh primary benchmark and three separate process sessions. New timings are stored in `fresh_results/`, leaving the main logs unchanged. Timings vary with hardware and scheduling.
 
 ## Scope and limitations
 
-Convenience sample, self-reported trust, unvalidated trust item, bilingual response-format differences, sparse education categories and unverified proportional-odds assumption limit inference. Trust is not clinical accuracy. The synthetic benchmark tests aggregation only. The three supplementary sessions share one host. All 12 original reference sources are retained; reference 5 author metadata and reference 11 publication details remain incomplete.
+Convenience sample, self-reported trust, unvalidated trust item, bilingual response-format differences, sparse education categories and unverified proportional-odds assumption limit inference. Trust is not clinical accuracy. The benchmark uses age and trust from the 45 real respondents and tests aggregation only. Larger workloads repeat these records, not new respondents. The three supplementary sessions share one host. All 12 original reference sources are retained; reference 5 author metadata and reference 11 publication details remain incomplete.
