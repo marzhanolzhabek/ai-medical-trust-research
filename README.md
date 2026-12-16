@@ -60,9 +60,11 @@ python -m src.benchmark --fresh
 
 This runs a fresh primary benchmark and three separate process sessions. New timings are stored in `fresh_results/`, leaving the main logs unchanged. Timings vary with hardware and scheduling.
 
+The authors report reproducing the same survey statistics on two Windows systems: Intel Core i3-1215U (6 cores, 8 threads) and Intel Core i5-1155G7 (4 cores, 8 threads). These are additional statistical reproducibility checks, not the hardware used for the archived Linux timing measurements. No Windows timing logs are included. The original Linux CPU model was not recorded.
+
 ## Scope and limitations
 
-Convenience sample, self-reported trust, unvalidated trust item, bilingual response-format differences, sparse education categories and unverified proportional-odds assumption limit inference. Trust is not clinical accuracy. The benchmark uses age and trust from the 45 real respondents and tests aggregation only. Larger workloads repeat these records, not new respondents. The three supplementary sessions share one host. All 12 original reference sources are retained; reference 5 author metadata and reference 11 publication details remain incomplete.
+Convenience sample, self-reported trust, unvalidated trust item, bilingual response-format differences, sparse education categories and unverified proportional-odds assumption limit inference. Trust is not clinical accuracy. The benchmark uses age and trust from the 45 real respondents and tests aggregation only. Larger workloads repeat these records, not new respondents. The three supplementary sessions share one host. All 12 original reference sources are retained; references 5 and 11 now include the author and publication metadata from the authors' Zotero export.
 
 ### Figures
 
