@@ -1,6 +1,7 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{amsmath,booktabs,graphicx,cite,capt-of,tikz}
 \usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
 \begin{document}
 \title{Trust in AI-Generated Medical Recommendations Across Three Age Groups}
 \author{\IEEEauthorblockN{Sharipkhan Merey and Olzhabek Marzhan}\IEEEauthorblockA{Narxoz University, Almaty, Kazakhstan}}
@@ -155,11 +156,12 @@ The descriptive age pattern is consistent with prior work \cite{busch,fritsch}, 
 
 \textit{Measurement validity:} The trust item is not a validated TAIGHA scale. Self-reported attitudes do not establish clinical accuracy or actual behavior. Future studies should pilot translations, harmonize response formats, specify an advice scenario and assess measurement invariance.
 
-\textit{Privacy and reproducibility:} Emails are excluded after deduplication. The authors report consent for research and public release of de-identified response records. Formal ethics approval and consent documentation are not independently verified. The reproducibility artifact contains scripts, timing logs and vector plots. The repository is \texttt{github.com/marzhanolzhabek/}\\\texttt{ai-medical-trust-research}. With authorized input, \texttt{python run\_all.py} regenerates metrics and four plots, including supplementary trust and latency boxplots. The original email-bearing export remains private. The authors report matching statistical results on two Windows systems with Intel Core i3-1215U (6 cores, 8 threads) and Intel Core i5-1155G7 (4 cores, 8 threads). These checks are separate from the archived Linux timings.
+\textit{Privacy and reproducibility:} Emails are excluded after deduplication. The authors report consent for research and public release of de-identified response records. Formal ethics approval and consent documentation are not independently verified. The reproducibility artifact contains scripts, timing logs and vector plots. With authorized input, \texttt{python run\_all.py} regenerates metrics and four plots, including supplementary trust and latency boxplots. The original email-bearing export remains private. The authors report matching statistical results on two Windows systems with Intel Core i3-1215U (6 cores, 8 threads) and Intel Core i5-1155G7 (4 cores, 8 threads). These checks are separate from the archived Linux timings.
 
 \textit{Computational validity:} Bootstrap intervals characterize within-session timing variation, not variation across independent machines or sessions. All slow observations are retained. Three additional process sessions assess repeatability on the same host; independent-hardware timing and comparisons against other grouped implementations remain future work. Both algorithms are linear for three fixed groups. Excluding input and output, the baseline requires up to $O(L)$ temporary ratings, whereas the single-pass method uses $O(1)$ accumulators for three groups; memory was not measured. Neither result assesses clinical AI performance.
 \section{Conclusion}
 Among 45 real respondents, mean trust was 3.73, 3.33 and 2.93. Neither the age comparison nor the adjusted prior-use association was significant. Full-cohort analyses agreed. Physician-review attitudes motivate further study, not causal conclusions. Optimized single-pass aggregation preserved equivalent outputs and reduced median latency by 34.4\% at 360 records on the tested host. Future work should improve recruitment, multilingual measurement, ethics documentation and independent-hardware timing replication.
+\par\noindent\textit{Data and Code Availability:} De-identified survey data, analysis code and raw benchmark logs are available at \url{https://github.com/marzhanolzhabek/ai-medical-trust-research}.
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
