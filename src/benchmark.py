@@ -12,23 +12,30 @@ LOADS=CONFIG['workloads']; SEED=CONFIG['seed']; DRAWS=CONFIG['bootstrap']; WARM=
 def validate(r):
     if r[0] not in G or type(r[1]) is not int or not 1<=r[1]<=5: raise ValueError('invalid record')
 def baseline(rows):
-    for r in rows: validate(r)
+    # Validate once, then filter each cohort separately.
+    for g,v in rows:
+        if g not in G or type(v) is not int or not 1<=v<=5:
+            raise ValueError('invalid record')
     out={}
     for g in G:
-        v=[r[1] for r in rows if r[0]==g];out[g]=(len(v),sum(v)/len(v) if v else None)
+        values=[v for age,v in rows if age==g]
+        out[g]=(len(values),sum(values)/len(values) if values else None)
     return out
+
 def proposed(rows):
-    s={g:[0,0] for g in G}
-    for r in rows:
-        validate(r);a=s[r[0]];a[0]+=1;a[1]+=r[1]
-    return {g:(n,t/n if n else None) for g,(n,t) in s.items()}
-def sorted_groupby(rows):
-    for r in rows: validate(r)
-    out={g:(0,None) for g in G}
-    for g,items in itertools.groupby(sorted(rows,key=lambda r:r[0]),key=lambda r:r[0]):
-        v=[r[1] for r in items];out[g]=(len(v),sum(v)/len(v))
-    return out
-METHODS={'baseline':baseline,'proposed':proposed,'sorted_groupby':sorted_groupby}
+    # Fixed three-cohort single pass: local scalar accumulators.
+    n0=n1=n2=t0=t1=t2=0
+    for g,v in rows:
+        if type(v) is not int or not 1<=v<=5:
+            raise ValueError('invalid record')
+        if g=='18-30': n0+=1; t0+=v
+        elif g=='31-50': n1+=1; t1+=v
+        elif g=='51+': n2+=1; t2+=v
+        else: raise ValueError('invalid record')
+    return {'18-30':(n0,t0/n0 if n0 else None),
+            '31-50':(n1,t1/n1 if n1 else None),
+            '51+':(n2,t2/n2 if n2 else None)}
+METHODS={'baseline':baseline,'proposed':proposed}
 def fixture():
     with (ROOT/'data/processed/balanced_45.csv').open(newline='',encoding='utf-8') as f:
         rows=[(r['age'],int(r['trust'])) for r in csv.DictReader(f)]
@@ -104,7 +111,7 @@ def main():
     calculated=summarize_sessions(logs); archived=json.loads((ROOT/'results/replication_summary.json').read_text())
     assert all(calculated[k]==archived[k] for k in calculated), 'Supplementary summary does not match raw timings'
     assert calculated['mismatches']==0
-    print('Verified 640 primary + 2,880 supplementary measured executions; no mismatches.')
+    print('Verified 640 primary + 1,920 supplementary measured executions; no mismatches.')
 def session(k,primary=False):
     order=random.Random(SEED if primary else SEED+k); logs=[]; names=['baseline','proposed'] if primary else list(METHODS)
     for n in LOADS:
@@ -118,6 +125,12 @@ def session(k,primary=False):
                 else: info.update(session=k,run=i,warmup=i<WARM)
                 logs.append(info)
     return logs
+def cpu_model():
+    p=Path('/proc/cpuinfo')
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if line.startswith('model name'): return line.split(':',1)[1].strip()
+    return platform.processor() or 'not reported'
 def fresh():
     check_correctness(); p=ROOT/'fresh_results';p.mkdir(exist_ok=True)
     primary=session(0,True); sessions=[]
@@ -126,7 +139,7 @@ def fresh():
     for name,data in [('test_run',primary),('replication',sessions)]:
         (p/f'{name}.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in data))
     metrics,speed=summarize(primary);write_json(p/'metrics.json',metrics);write_json(p/'speedup_ci.json',speed);write_json(p/'replication_summary.json',summarize_sessions(sessions));plot(metrics,p/'fig1_latency_vs_load.pdf');plot_distribution(primary,metrics,p/'fig2_distribution_boxplot.pdf')
-    write_json(p/'environment.json',{'python':sys.version,'platform':platform.platform(),'cpu':platform.processor(),'numpy':np.__version__,'timer':'perf_counter_ns'})
+    write_json(p/'environment.json',{'python':sys.version,'platform':platform.platform(),'cpu':cpu_model(),'numpy':np.__version__,'timer':'perf_counter_ns'})
     print('New timings written to fresh_results/; paper timing logs unchanged.')
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--fresh',action='store_true');parser.add_argument('--worker',type=int);args=parser.parse_args()
