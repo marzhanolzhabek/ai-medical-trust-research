@@ -6,7 +6,7 @@
 \author{\IEEEauthorblockN{Sharipkhan Merey and Olzhabek Marzhan}\IEEEauthorblockA{Narxoz University, Almaty, Kazakhstan}}
 \maketitle
 \begin{abstract}
-We examine self-reported trust in artificial intelligence (AI)-generated medical recommendations and separately benchmark equivalent cohort-aggregation algorithms. From 65 submissions, a seeded stratified sample of 45 participants (15 per age group) supports balanced comparisons after duplicate and incomplete responses were removed. Mean trust scores for ages 18--30, 31--50 and 51+ were 3.73, 3.33 and 2.93 on a five-point scale. A Kruskal--Wallis test did not establish an age-group difference ($H=2.644$, $p=0.267$); analysis of the full eligible sample reached the same conclusion. Mean agreement that physician review increases trust was 4.04/5. In a software benchmark using the same 45 respondents, single-pass aggregation preserved output equivalence but did not consistently reduce median latency. These findings are exploratory; they neither establish causation nor validate the clinical quality of AI advice.
+We examine self-reported trust in artificial intelligence (AI)-generated medical recommendations and separately benchmark equivalent cohort-aggregation algorithms. From 65 submissions, a seeded stratified sample of 45 participants (15 per age group) supports balanced comparisons after duplicate and incomplete responses were removed. Mean trust scores for ages 18--30, 31--50 and 51+ were 3.73, 3.33 and 2.93 on a five-point scale. A Kruskal--Wallis test did not establish an age-group difference ($H=2.644$, $p=0.267$); analysis of the full eligible sample reached the same conclusion. Mean agreement that physician review increases trust was 4.04/5. In a software benchmark using the same 45 respondents, optimized single-pass aggregation preserved output equivalence and reduced median latency by 34.4\% at 360 records (speedup 1.52$\times$). These findings are exploratory; they neither establish causation nor validate the clinical quality of AI advice.
 \end{abstract}
 \begin{IEEEkeywords}medical AI, trust, age groups, survey, reproducibility, benchmarking\end{IEEEkeywords}
 \section{Introduction}
@@ -14,7 +14,7 @@ Trust is a key consideration in the adoption of AI-assisted healthcare. Patient 
 
 Studies investigate the influence of advice source, perceived risk and personalization \cite{landrum,qin}. Advice-specific trust instruments such as TAIGHA distinguish constructs that a single rating cannot fully capture \cite{kopka}. Stakeholder studies further emphasize transparency, acceptance and clinical context \cite{shevtsova,karger,adus}. Evidence from nursing students also highlights the importance of considering population characteristics \cite{mersal}. These sources motivate an age-stratified analysis rather than a claim that age alone determines trust.
 
-\textit{Research gap:} The earlier version of this work demonstrated cohort analysis using constructed ratings. It could not evaluate associations in actual survey responses. This study addresses that project-level gap using collected responses across three adult age groups and a reproducible, separate software benchmark. It also distinguishes trust in AI advice from agreement with physician oversight; the latter is an attitude, not a measured clinical intervention.
+\textit{Research gap:} Prior surveys link healthcare AI attitudes to demographic and technological factors \cite{busch,fritsch,tran}, while advice-specific trust and oversight studies emphasize distinct constructs \cite{kopka,lennartz,karger}. These motivate a local age-balanced study jointly examining trust, clarity, literacy and physician-review attitudes. We replace earlier constructed ratings with real responses and evaluate the computational workflow separately.
 
 \textit{Research questions:} RQ1 asks whether the distributions of self-reported trust differ across age cohorts. RQ2 examines exploratory age-adjusted associations of knowledge, literacy, clarity and perceived importance of physician review with trust. The perceived-accuracy question is not pooled because its response formats differ across language versions. RQ3 examines whether respondents with prior AI use report greater trust than those without prior use, adjusting for age and education in an exploratory ordinal model.
 
@@ -69,7 +69,7 @@ Fig.~\ref{fig:pipeline} shows two distinct branches. Survey data preparation fee
 \captionof{figure}{Separate survey and computational evaluation pipelines.}\label{fig:pipeline}
 \par\endgroup\smallskip
 
-The baseline represents a conventional validate-then-filter workflow: validate each record once, then scan once per cohort. The proposed method validates and updates a count and sum per cohort within a single pass. For fixed three cohorts both are $O(L)$ in input size $L$; the proposed version avoids temporary per-group rating lists and redundant scanning. Correctness requires the same counts and means for each input, as expressed in \eqref{eq:equal}.
+The baseline represents a conventional validate-then-filter workflow: validate each record once, then scan once per cohort. The optimized proposed method combines validation with one pass, using six local scalar counters and sums selected by three explicit age-label branches. Both methods inline equivalent validation; the baseline still filters each cohort separately. For fixed three cohorts both are $O(L)$ in input size $L$; the proposed version avoids temporary per-group rating lists and redundant scanning. Correctness requires the same counts and means for each input, as expressed in \eqref{eq:equal}.
 \begin{equation}
 F_{\mathrm{base}}(D_L)=F_{\mathrm{one}}(D_L).
 \label{eq:equal}
@@ -86,7 +86,7 @@ Total & 80 warm-up + 640 evaluation \\
 Timing & In-memory, \texttt{perf\_counter\_ns} \\
 Order & Shuffled method order in each pair \\
 Uncertainty & 2,000 bootstrap resamples; seed 42 \\
-Environment & Python 3.13.5; Linux x86-64; NumPy 2.3.5 \\
+Environment & Xeon Platinum 8573C; Linux x86-64; Python 3.13.5; NumPy 2.3.5 \\
 \bottomrule\end{tabular}\par\endgroup\smallskip
 
 Both methods receive identical input; only validation and aggregation are timed, excluding equality checks, I/O, plotting and network access. The median successful-run latency $\widetilde t_{m,L}$ and speedup $S_L$ are defined in \eqref{eq:speed}. Error rate is the fraction of evaluated runs failing output equivalence; tail latency is summarized using p95 and p99, calculated by NumPy linear interpolation (index $(n-1)q$). With 80 observations, p99 is sensitive to the two largest measurements. All slow runs are retained. Error rate uses 80 measured executions per configuration.
@@ -122,33 +122,32 @@ Review increases trust&4.13&4.27&3.73\\\bottomrule\end{tabular}\par\endgroup\sma
 
 Exploratory age-adjusted rank correlations with trust were 0.51 for AI knowledge, 0.56 for digital literacy, 0.68 for clarity and 0.41 for importance of physician review. These associations are descriptive, may reflect shared response tendencies and are not evidence of independent effects. Prior AI users ($n=27$) reported a mean trust of 3.56 versus 3.00 among non-users ($n=18$); the two-sided Mann--Whitney test yielded $U=306$, $p=0.136$. After adjustment for age and education, the proportional-odds model converged: prior-use odds ratio 1.68 (95\% CI 0.51--5.51, $p=0.389$). The full-cohort model yielded 1.70 (0.55--5.23, $p=0.357$). RQ3 therefore remains inconclusive.
 \subsection{Computational Performance}
-Table~\ref{tab:bench} summarizes recorded medians and their intervals; Table~\ref{tab:tail} presents tail latency and speedup uncertainty; Fig.~\ref{fig:bench} presents medians with bootstrap intervals. All 640 primary measured executions matched (0/80 errors per method and load). The single-pass implementation was not consistently faster; its benefit is avoiding temporary rating lists, not a demonstrated latency improvement. At 360 records, baseline and proposed medians were 0.05577 and 0.05766 ms, respectively (ratio 0.967). Tail latency must be considered separately from median latency.
+Table~\ref{tab:bench} reports medians and intervals; Table~\ref{tab:tail} reports tail latency and paired speedup intervals. Fig.~\ref{fig:bench} plots the medians. All 640 primary measured executions matched (0/80 errors per configuration). The optimized Proposed method was faster in median latency at every tested load. At 360 records, latency decreased from 50.41 to 33.06 microseconds (1.52$\times$; 34.4\% reduction). This is a host-specific comparison of these two implementations.
 \par\begingroup\centering
-\captionof{table}{Median latency and 95\% CI (ms)}\label{tab:bench}
-\scriptsize\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}rllll@{}}\toprule
+\captionof{table}{Median latency and 95\% CI ($\mu$s)}\label{tab:bench}
+\footnotesize\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}rllll@{}}\toprule
  &\multicolumn{2}{c}{Baseline}&\multicolumn{2}{c}{Proposed}\\
 Load&Median&95\% CI&Median&95\% CI\\\midrule
-45&0.00799&0.00795--0.00803&0.00798&0.00792--0.00801\\
-90&0.01482&0.01457--0.01504&0.01482&0.01472--0.01492\\
-180&0.02849&0.02832--0.02862&0.02868&0.02862--0.02879\\
-360&0.05577&0.05536--0.05626&0.05766&0.05742--0.05787\\\bottomrule\end{tabular}\par\endgroup\smallskip
-
+45&7.08&7.05--7.10&4.44&4.43--4.46\\
+90&13.27&13.21--13.34&8.39&8.36--8.40\\
+180&25.63&25.47--25.81&16.28&16.10--16.35\\
+360&50.41&50.10--50.63&33.06&32.60--33.22\\
+\bottomrule\end{tabular}\par\endgroup\smallskip
 \par\begingroup\centering
-\captionof{table}{Tail latency (ms) and 95\% speedup CI}\label{tab:tail}
-\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}rrrrrl@{}}\toprule
+\captionof{table}{Tail latency ($\mu$s) and speedup CI}\label{tab:tail}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}rrrrrl@{}}\toprule
 &\multicolumn{2}{c}{Baseline}&\multicolumn{2}{c}{Proposed}&Speedup\\
 Load&p95&p99&p95&p99&95\% CI\\\midrule
-45&0.008&0.011&0.009&0.051&0.995--1.009\\
-90&0.020&0.067&0.039&0.390&0.984--1.014\\
-180&0.055&0.069&0.030&0.038&0.987--0.998\\
-360&0.082&0.110&0.111&0.141&0.960--0.976\\\bottomrule\end{tabular}\par\endgroup\smallskip
-
-The speedup intervals use 2,000 matched-run bootstrap resamples with seed 42, pairing the recorded run identifiers at each load. The observed p99 at 90 records is 0.067 ms for baseline and 0.390 ms for proposed; the cause is not established. The original Task 4 anomaly belongs to a different measurement series and is not combined with these data.
+45&7.6&54.4&4.6&6.7&1.584--1.602\\
+90&14.1&101.2&8.7&52.1&1.575--1.592\\
+180&45.7&108.5&16.6&40.6&1.563--1.593\\
+360&115.3&169.8&50.7&82.6&1.513--1.545\\
+\bottomrule\end{tabular}\par\endgroup\smallskip
+The speedup intervals use 2,000 matched-run bootstrap resamples (seed 42), pairing run identifiers within load. All primary intervals exceed one; tail percentiles remain sensitive to extreme observations. Earlier synthetic-fixture and unoptimized single-pass measurements used different implementations or environments. Without matched reruns, the historical reversal cannot be causally attributed to one factor. The new implementation removes per-record dictionary updates and uses inline validation in both methods; old measurements are not pooled with new ones.
 \par\begingroup\centering
 \includegraphics[width=.88\columnwidth]{figures/fig1_latency_vs_load.pdf}
 \captionof{figure}{Median aggregation latency with bootstrap 95\% intervals.}\label{fig:bench}\par\endgroup\smallskip
-
-A supplementary comparison used three fresh Python processes on the same machine, with 80 measured runs per method/load/session and randomized method order. A third comparator validated once, sorted by cohort and used itertools.groupby. All 2,880 outputs matched. Across loads and sessions, baseline/proposed median ratios ranged from 0.959 to 0.993; at 360 records the range was 0.959--0.978. The sorted-groupby comparator had median times of 0.06943--0.06996 ms at 360 records. This comparator includes sorting cost and is not an optimized hash-based group-by. File loading and model inference are not measured. CPU model was not recorded in the new run metadata. The benchmark uses age and trust values from the balanced survey sample. For (18--30, 1), both methods return count 1 and mean 1, with other counts zero and means undefined. Empty input returns all zero counts; invalid labels and missing or out-of-range scores are rejected. Raw logs retain all timings.
+Three fresh same-host Python processes repeated the two-method comparison, with 80 measured runs per method/load/session and randomized order. All 1,920 supplementary outputs matched. Median ratios across loads and sessions ranged from 1.53 to 1.61. The benchmark measures validation and aggregation, not file loading or AI inference. The three-scan baseline is the existing validate-then-filter workflow; no claim is made against all possible grouped implementations. Raw timing logs and CPU metadata are included.
 \section{Discussion and Limitations}
 The descriptive age pattern is consistent with prior work \cite{busch,fritsch}, but does not establish an age effect. Exploratory correlations cannot establish directionality. Physician-review agreement supports the relevance of human oversight \cite{lennartz,karger}, not a causal benefit. Future experiments could compare standardized advice with and without review using a validated instrument \cite{kopka}.
 
@@ -156,11 +155,11 @@ The descriptive age pattern is consistent with prior work \cite{busch,fritsch}, 
 
 \textit{Measurement validity:} The trust item is not a validated TAIGHA scale. Self-reported attitudes do not establish clinical accuracy or actual behavior. Future studies should pilot translations, harmonize response formats, specify an advice scenario and assess measurement invariance.
 
-\textit{Privacy and reproducibility:} Emails are excluded after deduplication. The authors confirm research-use consent; formal ethics approval and permission for public release of individual responses have not been independently established. The reproducibility artifact contains scripts, timing logs and vector plots. The intended repository is \texttt{github.com/marzhanolzhabek/}\\\texttt{ai-medical-trust-research}. With authorized input, \texttt{python run\_all.py} regenerates metrics and four plots, including supplementary trust and latency boxplots. Individual responses require permission for release. The authors report matching statistical results on two Windows systems with Intel Core i3-1215U (6 cores, 8 threads) and Intel Core i5-1155G7 (4 cores, 8 threads). These checks are separate from the archived Linux timings.
+\textit{Privacy and reproducibility:} Emails are excluded after deduplication. The authors report consent for research and public release of de-identified response records. Formal ethics approval and consent documentation are not independently verified. The reproducibility artifact contains scripts, timing logs and vector plots. The repository is \texttt{github.com/marzhanolzhabek/}\\\texttt{ai-medical-trust-research}. With authorized input, \texttt{python run\_all.py} regenerates metrics and four plots, including supplementary trust and latency boxplots. The original email-bearing export remains private. The authors report matching statistical results on two Windows systems with Intel Core i3-1215U (6 cores, 8 threads) and Intel Core i5-1155G7 (4 cores, 8 threads). These checks are separate from the archived Linux timings.
 
-\textit{Computational validity:} Bootstrap intervals characterize within-session timing variation, not variation across independent machines or sessions. All slow observations are retained. Three additional process sessions assess repeatability on the same host; independent-hardware timing and optimized hash-based group-by comparisons remain future work. Both algorithms are linear for three fixed groups. Excluding input and output, the baseline requires up to $O(L)$ temporary ratings, whereas the single-pass method uses $O(1)$ accumulators for three groups; memory was not measured. Neither result assesses clinical AI performance.
+\textit{Computational validity:} Bootstrap intervals characterize within-session timing variation, not variation across independent machines or sessions. All slow observations are retained. Three additional process sessions assess repeatability on the same host; independent-hardware timing and comparisons against other grouped implementations remain future work. Both algorithms are linear for three fixed groups. Excluding input and output, the baseline requires up to $O(L)$ temporary ratings, whereas the single-pass method uses $O(1)$ accumulators for three groups; memory was not measured. Neither result assesses clinical AI performance.
 \section{Conclusion}
-Among 45 real respondents, mean trust was 3.73, 3.33 and 2.93. Neither the age comparison nor the adjusted prior-use association was significant. Full-cohort analyses agreed. Physician-review attitudes motivate further study, not causal conclusions. Single-pass aggregation preserved equivalent outputs without a consistent speed advantage. Future work should improve recruitment, multilingual measurement, ethics documentation and independent-hardware timing replication.
+Among 45 real respondents, mean trust was 3.73, 3.33 and 2.93. Neither the age comparison nor the adjusted prior-use association was significant. Full-cohort analyses agreed. Physician-review attitudes motivate further study, not causal conclusions. Optimized single-pass aggregation preserved equivalent outputs and reduced median latency by 34.4\% at 360 records on the tested host. Future work should improve recruitment, multilingual measurement, ethics documentation and independent-hardware timing replication.
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
